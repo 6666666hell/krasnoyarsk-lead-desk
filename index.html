@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="leads.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body>
   <svg class="grain" aria-hidden="true" width="100%" height="100%"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".91" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
@@ -36,11 +36,23 @@
       <section class="board" aria-labelledby="board-title">
         <div class="board-head">
           <div><h2 id="board-title">Компании</h2><p id="count" aria-live="polite"></p></div>
+          <div class="board-actions">
+          <button type="button" class="primary" id="add-company">Добавить компанию</button>
           <details class="backup">
             <summary>Резервная копия</summary>
-            <div class="backup-menu"><button type="button" id="export">Скачать журнал</button><button type="button" id="import">Загрузить журнал</button></div>
+            <div class="backup-menu">
+              <button type="button" id="export">Скачать журнал</button>
+              <button type="button" id="import">Загрузить журнал</button>
+              <button type="button" id="transfer" hidden>Перенести личные записи</button>
+            </div>
           </details>
+          </div>
           <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="sync-bar">
+          <span id="sync-mode" role="status">Личный журнал</span>
+          <button type="button" id="share-room">Подключить общий журнал</button>
+          <button type="button" id="leave-room" hidden>Открыть личный журнал</button>
         </div>
         <p id="message" role="status" hidden></p>
         <div class="filters">
@@ -57,7 +69,7 @@
           </table>
           <p class="empty" id="empty" hidden>По этим фильтрам компаний нет.</p>
         </div>
-        <div class="board-foot"><span>Статусы, заметки и история сохраняются в этом браузере.</span><nav aria-label="Страницы списка"><button type="button" id="previous">Назад</button><span class="number" id="page"></span><button type="button" id="next">Дальше</button></nav></div>
+        <div class="board-foot"><nav aria-label="Страницы списка"><button type="button" id="previous">Назад</button><span class="number" id="page"></span><button type="button" id="next">Дальше</button></nav></div>
       </section>
       <footer>
         <details class="method">
@@ -85,7 +97,31 @@
       <div class="dialog-fields"><label>Результат звонка<select id="lead-status"></select></label><label id="callback-field" hidden>Перезвонить по Красноярску<input id="callback" type="datetime-local"></label></div>
       <label class="notes">Заметка<textarea id="notes" rows="3" maxlength="4000" placeholder="С кем говорили и о чём договорились"></textarea></label>
       <div class="history" id="history" hidden><h3>История статусов</h3><ol id="history-list"></ol></div>
-      <div class="form-actions"><button type="button" id="cancel">Закрыть</button><button type="submit" class="primary">Сохранить</button></div>
+      <p class="form-message" id="lead-error" role="status" hidden></p>
+      <div class="form-actions"><button type="button" class="danger" id="delete-company">Удалить компанию</button><button type="button" id="cancel">Закрыть</button><button type="submit" class="primary">Сохранить</button></div>
+    </form>
+  </dialog>
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-form">
+      <div class="dialog-head"><h2 id="add-title">Новая компания</h2><button id="add-close" type="button" class="close" aria-label="Закрыть">×</button></div>
+      <div class="company-fields">
+        <label>Название<input id="company-name" required maxlength="160" autofocus></label>
+        <label>Ниша<select id="company-category" required></select></label>
+        <label>Телефон компании<input id="company-phone" type="tel" required maxlength="32" placeholder="+7 999 123-45-67"></label>
+        <label>Ссылка на ВК<input id="company-vk" type="url" maxlength="300" placeholder="https://vk.com/название"></label>
+      </div>
+      <label class="notes">Адрес<input id="company-address" maxlength="250"></label>
+      <label class="notes">Зацепка для звонка<textarea id="company-signal" rows="2" maxlength="600"></textarea></label>
+      <p class="form-message" id="add-error" role="status" hidden></p>
+      <div class="form-actions"><button type="submit" class="primary">Добавить</button></div>
+    </form>
+  </dialog>
+  <dialog id="room-dialog" aria-labelledby="room-title">
+    <form id="room-form">
+      <div class="dialog-head"><h2 id="room-title">Общий журнал</h2><button id="room-close" type="button" class="close" aria-label="Закрыть">×</button></div>
+      <label class="notes">Ссылка-приглашение<input id="room-link" type="url" required autocomplete="off"></label>
+      <p class="form-message" id="room-error" role="status" hidden></p>
+      <div class="form-actions"><button class="primary" type="submit" id="room-submit">Подключиться</button></div>
     </form>
   </dialog>
 </body>

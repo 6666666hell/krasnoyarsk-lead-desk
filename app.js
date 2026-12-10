@@ -1,6 +1,7 @@
 "use strict";
 
-const leads = window.LEADS;
+const seedLeads = window.LEADS;
+let leads = seedLeads;
 const categories = {
   furniture: "Кухни и мебель", houses: "Строительство домов", renovation: "Ремонт квартир",
   ceilings: "Натяжные потолки", dental: "Стоматологии", auto: "Автосервисы"
@@ -21,6 +22,10 @@ const dateFormat = new Intl.DateTimeFormat("ru-RU", {
 });
 const dayFormat = new Intl.DateTimeFormat("sv-SE", {timeZone: "Asia/Krasnoyarsk"});
 const storageKey = "krasnoyarsk.lead-desk.v1";
+const catalogKey = "krasnoyarsk.lead-desk.catalog";
+const roomKey = "krasnoyarsk.lead-desk.room";
+const syncUrl = "https://krasnoyarsk-lead-desk-sync.velvetwombat16.chatgpt.site/journal";
+const invitationPattern = /^[A-Za-z0-9_-]{43}$/;
 const pageSize = 12;
 const byId = id => document.getElementById(id);
 const make = (tag, text, className) => {
@@ -29,17 +34,28 @@ const make = (tag, text, className) => {
   if (className) element.className = className;
   return element;
 };
-const leadIndex = new Map(leads.map(lead => [lead.id, lead]));
+const seedIndex = new Map(seedLeads.map(lead => [lead.id, lead]));
 const emptyEntry = {status:"new", notes:"", callback:"", events:[]};
 const dialog = byId("lead-dialog");
 let activeLead;
+let activeBase;
 let page = 1;
 let scoreDescending = true;
 let journal = {};
+let catalog = {custom:{}, deleted:{}};
+let roomToken = "";
+let roomVersion = -1;
+let refreshing = false;
+let writing = false;
+
+function feedback(id, message) {
+  const field = byId(id);
+  field.textContent = message;
+  field.hidden = !message;
+}
 
 function showMessage(message) {
-  byId("message").textContent = message;
-  byId("message").hidden = !message;
+  feedback("message", message);
 }
 
 function validCallback(value) {
@@ -47,10 +63,10 @@ function validCallback(value) {
     && Number.isFinite(Date.parse(value + ":00+07:00"));
 }
 
-function cleanJournal(data) {
+function cleanJournal(data, custom = catalog.custom) {
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid journal");
   return Object.fromEntries(Object.entries(data).filter(([id, entry]) =>
-    leadIndex.has(id) && entry && Object.hasOwn(statuses, entry.status)
+    (seedIndex.has(id) || Object.hasOwn(custom, id)) && entry && Object.hasOwn(statuses, entry.status)
   ).map(([id, entry]) => [id, {
     status: entry.status,
     callback: entry.status === "later" && validCallback(entry.callback) ? entry.callback : "",
@@ -60,19 +76,169 @@ function cleanJournal(data) {
   }]));
 }
 
-try {
-  journal = cleanJournal(JSON.parse(localStorage.getItem(storageKey) || "{}"));
-} catch {
-  showMessage("Журнал не удалось прочитать. Можно восстановить его из резервной копии.");
+function normalizeVk(value) {
+  if (!value) return "";
+  const url = new URL(value);
+  if (url.protocol !== "https:" || !/^(?:www\.)?vk\.(?:com|ru)$/.test(url.host)
+      || url.username || url.password || !/^\/[a-z\d_.-]+\/?$/i.test(url.pathname)) throw new Error();
+  return url.origin + url.pathname.replace(/\/$/, "");
+}
+
+function cleanCatalog(data) {
+  const custom = {};
+  const deleted = {};
+  for (const [id, lead] of Object.entries(data.custom ?? {}).slice(0, 250)) {
+    if (!/^custom-[0-9a-f-]{36}$/.test(id) || typeof lead?.name !== "string"
+        || !lead.name.trim() || !Object.hasOwn(categories, lead.category) || !/^\+7\d{10}$/.test(lead.phones?.[0])) continue;
+    let vk = "";
+    try { vk = normalizeVk(lead.vk); } catch { continue; }
+    custom[id] = {id, name:lead.name.slice(0,160), category:lead.category, phones:[lead.phones[0]], vk,
+      address:String(lead.address ?? "").slice(0,250), signal:String(lead.signal ?? "").slice(0,600), question:"", assessment:{}};
+  }
+  for (const [id, hidden] of Object.entries(data.deleted ?? {}).slice(0, 500)) {
+    if (hidden === true && (seedIndex.has(id) || /^custom-[0-9a-f-]{36}$/.test(id))) deleted[id] = true;
+  }
+  return {custom, deleted};
+}
+
+function applyState(data) {
+  catalog = cleanCatalog(data);
+  journal = cleanJournal(data.entries, catalog.custom);
+  leads = [...seedLeads, ...Object.values(catalog.custom)].filter(lead => !Object.hasOwn(catalog.deleted, lead.id));
+}
+
+function readLocal() {
+  const original = JSON.parse(localStorage.getItem(storageKey) || "{}");
+  const stored = JSON.parse(localStorage.getItem(catalogKey) || "{}");
+  return {...stored, entries:stored.entries ?? original};
+}
+
+function loadLocal() {
+  try {
+    applyState(readLocal());
+  } catch {
+    showMessage("Журнал не удалось прочитать. Можно восстановить его из резервной копии.");
+    applyState({entries:{}});
+  }
 }
 
 function persist(data) {
-  journal = data;
+  applyState(data);
   try {
-    localStorage.setItem(storageKey, JSON.stringify(journal));
+    localStorage.setItem(catalogKey, JSON.stringify({...catalog, entries:journal}));
     showMessage("Журнал сохранён в этом браузере.");
   } catch {
     showMessage("Браузер не сохранил журнал. Скачайте резервную копию перед закрытием страницы.");
+  }
+}
+
+function copyOfState() {
+  return {entries:{...journal}, custom:{...catalog.custom}, deleted:{...catalog.deleted}};
+}
+
+function setRoomMode(state, label) {
+  byId("sync-mode").textContent = label;
+  byId("sync-mode").dataset.connected = String(state === "shared");
+  byId("share-room").textContent = roomToken ? "Пригласить друга" : "Подключить общий журнал";
+  byId("leave-room").hidden = !roomToken;
+  byId("transfer").hidden = state !== "shared";
+}
+
+async function requestRoom(token, action) {
+  const headers = {Authorization:"Bearer " + token};
+  if (action) headers["Content-Type"] = "application/json";
+  let response;
+  try {
+    response = await fetch(syncUrl, {
+      method:action ? "POST" : "GET",
+      headers,
+      body:action ? JSON.stringify(action) : undefined,
+      cache:"no-store",
+      signal:AbortSignal.timeout(12000)
+    });
+  } catch {
+    throw new Error("Связь с общим журналом прервалась. Повторите попытку.");
+  }
+  let data;
+  try { data = await response.json(); } catch { throw new Error("Общий журнал временно недоступен."); }
+  if (!response.ok) {
+    const error = new Error(data.error ?? "Не удалось сохранить изменения.");
+    error.remote = data;
+    throw error;
+  }
+  if (!Number.isSafeInteger(data.version) || !data.snapshot) throw new Error("Общий журнал временно недоступен.");
+  return data;
+}
+
+function acceptRoom(data) {
+  if (!data?.snapshot || data.version <= roomVersion) return;
+  applyState(data.snapshot);
+  roomVersion = data.version;
+  render();
+}
+
+async function connectRoom(token) {
+  if (!invitationPattern.test(token)) throw new Error("Вставьте полную ссылку-приглашение.");
+  if (writing) throw new Error("Дождитесь сохранения текущих изменений.");
+  writing = true;
+  syncControls();
+  setRoomMode("loading", "Подключаем общий журнал…");
+  try {
+    const data = await requestRoom(token);
+    roomToken = token;
+    roomVersion = -1;
+    try { localStorage.setItem(roomKey, token); } catch { /* Понадобится снова открыть приглашение. */ }
+    acceptRoom(data);
+    setRoomMode("shared", "Общий журнал · синхронизирован");
+    showMessage("");
+  } catch (error) {
+    setRoomMode("offline", roomToken ? "Общий журнал · нет связи" : "Личный журнал · в этом браузере");
+    throw error;
+  } finally {
+    writing = false;
+    syncControls();
+  }
+}
+
+async function refreshRoom() {
+  if (!roomToken || refreshing || writing || document.hidden) return;
+  const token = roomToken;
+  refreshing = true;
+  try {
+    const data = await requestRoom(token);
+    if (token !== roomToken) return;
+    acceptRoom(data);
+    setRoomMode("shared", "Общий журнал · синхронизирован");
+  } catch {
+    if (token === roomToken) setRoomMode("offline", "Общий журнал · нет связи");
+  } finally {
+    refreshing = false;
+  }
+}
+
+function syncControls() {
+  for (const selector of document.querySelectorAll(".status, #add-company, #share-room, #leave-room, #transfer, #delete-company, form [type=submit]")) {
+    selector.disabled = writing;
+  }
+}
+
+async function sendRoom(action) {
+  if (writing) throw new Error("Дождитесь сохранения текущих изменений.");
+  if (roomVersion < 0) throw new Error("Дождитесь подключения к общему журналу.");
+  writing = true;
+  syncControls();
+  try {
+    const data = await requestRoom(roomToken, action);
+    acceptRoom(data);
+    setRoomMode("shared", "Общий журнал · синхронизирован");
+    showMessage("Изменения сохранены в общем журнале.");
+  } catch (error) {
+    acceptRoom(error.remote);
+    if (!error.remote) setRoomMode("offline", "Общий журнал · нет связи");
+    throw error;
+  } finally {
+    writing = false;
+    syncControls();
   }
 }
 
@@ -106,6 +272,8 @@ function showCallback() {
 function openLead(lead, status) {
   activeLead = lead;
   const entry = entryFor(lead);
+  activeBase = entry;
+  feedback("lead-error", "");
   byId("lead-title").textContent = lead.name;
   byId("lead-category").textContent = categories[lead.category];
   byId("lead-address").textContent = lead.address;
@@ -113,7 +281,7 @@ function openLead(lead, status) {
   byId("lead-signal").textContent = lead.signal;
   byId("lead-question").textContent = lead.question;
   byId("lead-assessment").open = false;
-  byId("lead-score").textContent = scoreFor(lead) + " / 100 баллов · оценка по критериям";
+  byId("lead-score").textContent = lead.source ? scoreFor(lead) + " / 100 баллов · оценка по критериям" : "Оценка не заполнена";
   byId("lead-criteria").replaceChildren(...Object.entries(criteria).map(([key,[label,points]]) => {
     const item = make("li");
     const top = make("div", "", "criterion-top");
@@ -132,7 +300,7 @@ function openLead(lead, status) {
   const links = lead.phones.map(phone => link(formatPhone(phone), "tel:" + phone, "phone"));
   if (lead.vk) links.push(link("ВК", lead.vk));
   if (lead.website) links.push(link("Сайт", lead.website));
-  links.push(link("Публичная карточка", lead.source));
+  if (lead.source) links.push(link("Публичная карточка", lead.source));
   byId("lead-links").replaceChildren(...links);
   const profileDetails = byId("lead-profiles");
   profileDetails.hidden = !lead.verification;
@@ -154,12 +322,27 @@ function openLead(lead, status) {
   if (status === "later") byId("callback").focus();
 }
 
-function updateEntry(lead, values) {
+async function updateEntry(lead, values, base) {
+  if (!leads.some(item => item.id === lead.id)) throw new Error("Компания уже удалена.");
+  const patch = {};
+  if (values.notes !== base.notes) patch.notes = values.notes;
+  if (values.status !== base.status || values.callback !== base.callback) {
+    patch.status = values.status;
+    patch.callback = values.callback;
+  }
+  if (Object.keys(patch).length === 0) return;
+  if (roomToken) {
+    await sendRoom({type:"edit", id:lead.id, values:patch, base});
+    return;
+  }
   const previous = entryFor(lead);
-  const events = previous.status === values.status ? previous.events : [
-    {status:values.status, at:new Date().toISOString()}, ...previous.events
+  const next = {...previous, ...patch};
+  const events = previous.status === next.status ? previous.events : [
+    {status:next.status, at:new Date().toISOString()}, ...previous.events
   ].slice(0, 100);
-  persist({...journal, [lead.id]: {...values, events}});
+  const data = copyOfState();
+  data.entries[lead.id] = {...next, events};
+  persist(data);
   render();
 }
 
@@ -177,16 +360,16 @@ function buildRow(lead) {
   contacts.append(link(formatPhone(lead.phones[0]), "tel:" + lead.phones[0], "phone"));
   const contactLinks = make("div", "", "links");
   if (lead.vk) contactLinks.append(link("ВК", lead.vk));
-  else contactLinks.append(make("span", "ВК не найден", "meta"));
-  contactLinks.append(link("Источник", lead.source));
+  else contactLinks.append(make("span", lead.source ? "ВК не найден" : "ВК не указан", "meta"));
+  if (lead.source) contactLinks.append(link("Источник", lead.source));
   contacts.append(contactLinks);
 
   const hook = make("td", "", "hook");
   hook.append(make("strong", lead.signal), make("p", lead.question, "meta"));
   const scoreCell = make("td");
-  const scoreButton = make("button", String(scoreFor(lead)), "score number");
+  const scoreButton = make("button", lead.source ? String(scoreFor(lead)) : "—", "score number");
   scoreButton.type = "button";
-  scoreButton.setAttribute("aria-label", "Оценка " + lead.name + " · " + scoreFor(lead) + " из 100 баллов");
+  scoreButton.setAttribute("aria-label", lead.name + " · " + (lead.source ? scoreFor(lead) + " из 100 баллов" : "оценка не заполнена"));
   scoreButton.addEventListener("click", () => {
     openLead(lead);
     byId("lead-assessment").open = true;
@@ -200,19 +383,25 @@ function buildRow(lead) {
   selector.value = entry.status;
   selector.dataset.status = entry.status;
   selector.setAttribute("aria-label", "Статус звонка · " + lead.name);
-  selector.addEventListener("change", () => {
+  selector.addEventListener("change", async () => {
     const status = selector.value;
     if (status === "later") {
       selector.value = entry.status;
       openLead(lead, "later");
       return;
     }
-    updateEntry(lead, {status, notes:entry.notes, callback:""});
+    try {
+      await updateEntry(lead, {status, notes:entry.notes, callback:""}, entry);
+    } catch (error) {
+      selector.value = entryFor(lead).status;
+      showMessage(error.message);
+    }
     const replacement = Array.from(byId("rows").querySelectorAll(".status")).find(item =>
       item.getAttribute("aria-label") === selector.getAttribute("aria-label"));
     (replacement || byId("state")).focus({preventScroll:true});
   });
   progress.append(selector);
+  selector.disabled = writing;
   if (entry.status === "later") {
     const callback = make("button", entry.callback ? readableCallback(entry.callback) : "Назначить время", "callback-button number");
     callback.type = "button";
@@ -268,6 +457,7 @@ function render() {
 }
 
 addOptions(byId("category"), categories);
+addOptions(byId("company-category"), categories);
 addOptions(byId("lead-status"), statuses);
 byId("score-sort").addEventListener("click", () => {
   scoreDescending = !scoreDescending;
@@ -300,19 +490,111 @@ for (const [id, increment] of [["previous",-1],["next",1]]) {
 }
 byId("lead-status").addEventListener("change", showCallback);
 for (const id of ["close","cancel"]) byId(id).addEventListener("click", () => dialog.close());
-byId("lead-form").addEventListener("submit", event => {
+byId("lead-form").addEventListener("submit", async event => {
   event.preventDefault();
   const status = byId("lead-status").value;
   const callback = byId("callback").value;
   const lead = activeLead;
+  const values = {status, notes:byId("notes").value, callback:status === "later" && validCallback(callback) ? callback : ""};
+  feedback("lead-error", "");
+  try {
+    await updateEntry(lead, values, activeBase);
+  } catch (error) {
+    if (error.remote?.snapshot && leads.some(item => item.id === lead.id)) {
+      const current = entryFor(lead);
+      if (values.notes === activeBase.notes) byId("notes").value = current.notes;
+      if (values.status === activeBase.status && values.callback === activeBase.callback) {
+        byId("lead-status").value = current.status;
+        byId("callback").value = current.callback;
+        showCallback();
+      }
+      activeBase = current;
+      feedback("lead-error", error.message + " Ваши правки остались в форме. Нажмите «Сохранить», если хотите применить их.");
+      return;
+    }
+    feedback("lead-error", error.message);
+    return;
+  }
   dialog.close();
-  updateEntry(lead, {status, notes:byId("notes").value, callback:status === "later" && validCallback(callback) ? callback : ""});
   const replacement = Array.from(byId("rows").querySelectorAll(".company")).find(item => item.textContent === lead.name);
   (replacement || byId("state")).focus({preventScroll:true});
 });
 
+const addDialog = byId("add-dialog");
+byId("add-company").addEventListener("click", () => {
+  byId("add-form").reset();
+  feedback("add-error", "");
+  addDialog.showModal();
+});
+byId("add-close").addEventListener("click", () => addDialog.close());
+let addId;
+addDialog.addEventListener("close", () => { addId = undefined; });
+byId("add-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const name = byId("company-name").value.trim();
+  const digits = byId("company-phone").value.replace(/\D/g, "");
+  if (!name || !/^[78]\d{10}$/.test(digits)) {
+    feedback("add-error", "Введите название и российский номер из 11 цифр.");
+    return;
+  }
+  let vk;
+  try {
+    vk = normalizeVk(byId("company-vk").value.trim());
+  } catch {
+    feedback("add-error", "Укажите прямую ссылку на сообщество ВК.");
+    return;
+  }
+  const id = addId ??= "custom-" + crypto.randomUUID();
+  const lead = {
+    id, name, category:byId("company-category").value, phones:["+7" + digits.slice(1)], vk,
+    address:byId("company-address").value.trim(), signal:byId("company-signal").value.trim(), question:"", assessment:{}
+  };
+  try {
+    if (roomToken) await sendRoom({type:"add", id, lead});
+    else {
+      if (Object.keys(catalog.custom).length >= 250) throw new Error("Достигнут предел добавленных компаний.");
+      const data = copyOfState();
+      data.custom[id] = lead;
+      persist(data);
+    }
+    byId("query").value = lead.name;
+    byId("category").value = "";
+    byId("state").value = "all";
+    byId("only-vk").checked = false;
+    byId("website-filter").value = "";
+    page = 1;
+    render();
+    addDialog.close();
+    addId = undefined;
+  } catch (error) {
+    feedback("add-error", error.message);
+  }
+});
+
+byId("delete-company").addEventListener("click", async () => {
+  const lead = activeLead;
+  const location = roomToken ? "из общего журнала у обоих участников" : "из личного журнала";
+  if (!window.confirm("Удалить «" + lead.name + "» " + location + " вместе с заметкой и историей звонков?")) return;
+  try {
+    if (roomToken) await sendRoom({type:"delete", id:lead.id});
+    else {
+      const data = copyOfState();
+      delete data.custom[lead.id];
+      delete data.entries[lead.id];
+      data.deleted[lead.id] = true;
+      persist(data);
+      render();
+    }
+    dialog.close();
+    byId("query").focus();
+  } catch (error) {
+    feedback("lead-error", error.message);
+  }
+});
+
 byId("export").addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([JSON.stringify({version:1, journal}, null, 2)], {type:"application/json"}));
+  const backup = {version:2, journal, ...catalog};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"}));
   const anchor = make("a");
   anchor.href = url;
   anchor.download = "zhurnal-obzvona-" + dayFormat.format(new Date()) + ".json";
@@ -321,31 +603,117 @@ byId("export").addEventListener("click", () => {
   document.querySelector(".backup").open = false;
 });
 byId("import").addEventListener("click", () => byId("backup-file").click());
+async function importState(data) {
+  const imported = cleanCatalog(data);
+  const entries = cleanJournal(data.entries, {...imported.custom, ...catalog.custom});
+  if (roomToken) {
+    await sendRoom({type:"import", data:{entries, custom:imported.custom}});
+  } else {
+    const deleted = {...imported.deleted, ...catalog.deleted};
+    const custom = {...imported.custom, ...catalog.custom};
+    const merged = {...entries, ...journal};
+    for (const id of Object.keys(deleted)) {
+      delete custom[id];
+      delete merged[id];
+    }
+    persist({entries:merged, custom, deleted});
+    render();
+  }
+}
+
 byId("backup-file").addEventListener("change", async event => {
   const file = event.target.files[0];
   if (!file) return;
-  try {
-    const backup = JSON.parse(await file.text());
-    if (backup.version !== 1) throw new Error("Invalid version");
-    const imported = cleanJournal(backup.journal);
-    persist({...imported, ...journal});
-    render();
-  } catch {
+  let backup;
+  try { backup = JSON.parse(await file.text()); } catch { /* Показываем ошибку формата ниже. */ }
+  if (![1, 2].includes(backup?.version) || !backup.journal || Array.isArray(backup.journal)
+      || typeof backup.journal !== "object") {
     showMessage("Файл не прочитан. Выберите резервную копию журнала в формате JSON.");
+  } else {
+    try { await importState({entries:backup.journal, custom:backup.custom, deleted:backup.deleted}); }
+    catch (error) { showMessage(error.message); }
   }
   event.target.value = "";
   document.querySelector(".backup").open = false;
 });
-window.addEventListener("storage", event => {
-  if (event.key !== storageKey) return;
+byId("transfer").addEventListener("click", async () => {
+  if (!roomToken || !window.confirm("Добавить личные записи и компании в общий журнал? Их увидят участники. Текущие общие записи сохранятся.")) return;
+  document.querySelector(".backup").open = false;
+  try { await importState(readLocal()); }
+  catch { showMessage("Не удалось перенести личные записи. Попробуйте ещё раз."); }
+});
+
+const roomDialog = byId("room-dialog");
+function invitation(token) {
+  const url = new URL(location.pathname, location.origin);
+  url.hash = "room=" + token;
+  return url.href;
+}
+
+byId("share-room").addEventListener("click", () => {
+  const input = byId("room-link");
+  input.value = roomToken ? invitation(roomToken) : "";
+  input.readOnly = Boolean(roomToken);
+  byId("room-submit").textContent = roomToken ? "Скопировать ссылку" : "Подключиться";
+  feedback("room-error", roomToken ? "Откройте ссылку на другом устройстве или отправьте её другу." : "");
+  roomDialog.showModal();
+  if (roomToken) input.select();
+});
+byId("room-close").addEventListener("click", () => roomDialog.close());
+byId("room-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const input = byId("room-link");
+  if (roomToken) {
+    try {
+      await navigator.clipboard.writeText(input.value);
+      feedback("room-error", "Приглашение скопировано.");
+    } catch {
+      input.select();
+      feedback("room-error", "Ссылка выделена. Скопируйте её.");
+    }
+    return;
+  }
   try {
-    journal = cleanJournal(JSON.parse(event.newValue || "{}"));
-    render();
-  } catch {
-    showMessage("Обновлённый журнал не удалось прочитать.");
+    const url = new URL(input.value);
+    const token = new URLSearchParams(url.hash.slice(1)).get("room") || "";
+    await connectRoom(token);
+    roomDialog.close();
+  } catch (error) {
+    feedback("room-error", error.message);
   }
 });
+byId("leave-room").addEventListener("click", () => {
+  if (dialog.open || addDialog.open || writing) return;
+  try { localStorage.removeItem(roomKey); } catch { /* Режим переключится в текущей вкладке. */ }
+  roomToken = "";
+  roomVersion = -1;
+  showMessage("");
+  loadLocal();
+  setRoomMode("local", "Личный журнал · в этом браузере");
+  render();
+});
+
+window.addEventListener("storage", event => {
+  if (roomToken || ![storageKey, catalogKey].includes(event.key)) return;
+  loadLocal();
+  render();
+});
+const incomingToken = new URLSearchParams(location.hash.slice(1)).get("room");
+if (incomingToken !== null) history.replaceState(null, "", location.pathname + location.search);
+try { roomToken = localStorage.getItem(roomKey) || ""; } catch { /* Приглашение действует в текущей вкладке. */ }
+if (!invitationPattern.test(roomToken)) roomToken = "";
+if (!roomToken) loadLocal();
+setRoomMode("local", "Личный журнал · в этом браузере");
 render();
+if (incomingToken !== null || roomToken) {
+  connectRoom(incomingToken ?? roomToken).catch(error => {
+    showMessage(error.message);
+    if (incomingToken !== null && roomToken) refreshRoom();
+  });
+}
+window.addEventListener("focus", refreshRoom);
+document.addEventListener("visibilitychange", refreshRoom);
+window.setInterval(refreshRoom, 4000);
 
 const canvas = byId("signal");
 const context = canvas.getContext("2d");

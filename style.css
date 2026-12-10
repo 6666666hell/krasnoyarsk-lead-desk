@@ -115,5 +115,23 @@ textarea{resize:vertical;width:100%}
 @media(max-width:65rem){.shell{width:calc(100% - 2.5rem)}td:last-child,th:last-child{width:21%}}
 @media(max-width:48rem){.shell{width:calc(100% - 1.2rem)}.top{padding:0 .35rem}.hero{min-height:13rem;margin-top:.75rem}.hero-art{inset:0 0 0 33%;opacity:.48}.hero-copy{max-width:26rem}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.metric{min-height:5.25rem}.board-head,.filters,.board-foot{padding-left:.8rem;padding-right:.8rem}.search{flex-basis:100%}.filters label:not(.search,.check){max-width:100%}.filters select{max-width:100%}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}table,tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding:.65rem .8rem;gap:.55rem .8rem}tbody tr:first-child{border-top:0}tbody td:nth-child(n){width:auto;padding:0;border:0}td:nth-child(3){grid-column:1/-1;grid-row:2}.board-foot{align-items:flex-start;flex-direction:column}}
 @media(max-width:28rem){.board-head h2{font-size:var(--step-1)}.backup summary{font-size:.825rem}.brand{font-size:.9375rem}.place{font-size:.8125rem}}
+
+.board-actions,.sync-bar{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.board-actions{justify-content:flex-end}
+.sync-bar{padding:.2rem 1.4rem .8rem;font-size:.875rem}
+.sync-bar [role=status]{color:var(--muted);margin-right:auto}
+.sync-bar [data-connected=true]{color:var(--lime)}
+.sync-bar button{font-size:.825rem}
+.board-foot{align-items:flex-end}
+.board-foot nav{margin-left:auto}
+.company-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:1rem}
+.company-fields label{display:grid;align-content:start;gap:.3rem;font-size:.9rem}
+.company-fields input,.company-fields select,.notes input{width:100%;min-width:0}
+.form-message{color:#eac898;font-size:.875rem;margin:.75rem 0 0}
+.form-actions{flex-wrap:wrap}
+.form-actions .danger{color:#ffb5a5;margin-right:auto}
+.form-actions .danger:hover{border-color:#e49383;background:#492c27}
+@media(max-width:48rem){.sync-bar{padding-left:.8rem;padding-right:.8rem}}
+@media(max-width:34rem){.board-head{align-items:flex-start;flex-wrap:wrap}.board-actions{justify-content:flex-start}.company-fields{grid-template-columns:1fr}}
 @media(max-width:48rem){td:nth-child(4){grid-column:1;grid-row:3}td:nth-child(5){grid-column:2;grid-row:3}.score::after{content:" баллов";font:500 .8rem Inter,Arial,sans-serif}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
