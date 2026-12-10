@@ -92,7 +92,38 @@ if (ctx) {
     stroke("M 128 -38 V -16 M 117 -27 H 139 M -38 -69 V -50 M -48 -60 H -28",.48);
   }
 
-  const drawing = {coffee,beauty,barber}[document.body.dataset.category];
+  const illustrations = {
+    furniture: [
+      "M -128 82 V -77 H 124 V 82 Z M -128 18 H 124 M -45 -77 V 82 M 39 -77 V 82 M -17 -34 H 12 M 66 -34 H 97 M -102 -34 H -74",
+      "M -130 82 H 129 M -110 82 V 99 M 108 82 V 99 M -107 46 H -66 M -15 46 H 12 M 61 46 H 97"
+    ],
+    houses: [
+      "M -142 6 L -50 -76 L 19 -18 L 72 -56 L 137 -2 M -127 -6 V 89 H 124 V -9 M 19 -18 V 89 M -88 89 V 28 H -53 V 89 M -24 47 H 4 V 17 H -24 Z M 50 42 H 94 V 13 H 50 Z",
+      "M -153 94 H 147 M 100 -36 V -74 H 116 V -21 M 72 14 V 41 M -10 17 V 47"
+    ],
+    renovation: [
+      "M -115 -83 H 124 V 86 H -115 Z M -115 -9 H -17 V 86 M -17 -9 H 50 M 76 -9 H 124 M 48 -83 V -34 M 48 -33 L 72 -9 M -63 6 V 45 H -99 V 6 Z",
+      "M -96 -66 H -50 M -96 -57 H -60 M 12 50 H 98 M -147 -83 V 86 M -150 -83 H -135 M -150 86 H -135"
+    ],
+    ceilings: [
+      "M -143 20 L -32 -73 H 125 L 54 20 Z M -143 20 V 36 H 53 L 125 -55 V -73 M 53 20 V 36 M -92 11 L -20 -57 H 94 M -63 11 L 12 -57 M 21 11 L 94 -57",
+      "M -51 53 L -74 82 M 2 53 V 96 M 55 53 L 77 84"
+    ],
+    dental: [
+      "M -31 -71 C -74 -95 -105 -56 -83 -4 C -70 30 -66 66 -54 88 C -39 115 -30 77 -20 51 C -7 20 7 20 20 51 C 30 77 39 115 54 88 C 65 67 72 28 83 -4 C 105 -56 75 -95 31 -71 Q 0 -49 -31 -71 Z",
+      "M -56 -43 Q -33 -28 0 -40 M 113 -37 V -10 M 100 -23 H 126 M -125 16 V 35 M -134 26 H -115"
+    ],
+    auto: [
+      "M -171 37 L -160 12 L -88 -6 Q -45 -59 15 -59 Q 73 -64 117 -19 L 164 -3 L 177 22 L 171 49 H 145 Q 142 6 107 7 Q 72 7 69 49 H -75 Q -79 8 -112 8 Q -151 8 -155 49 H -169 Z M -71 -9 Q -31 -48 14 -49 Q 70 -53 101 -12 Z",
+      "M 16 -49 L 10 -12 M -62 34 H 57 M 100 48 A 12 12 0 1 1 124 48 A 12 12 0 1 1 100 48 M -125 49 A 13 13 0 1 1 -99 49 A 13 13 0 1 1 -125 49 M 86 47 A 21 21 0 1 1 128 47 A 21 21 0 1 1 86 47 M -133 49 A 21 21 0 1 1 -91 49 A 21 21 0 1 1 -133 49"
+    ]
+  };
+  const category = document.body.dataset.category;
+  const drawing = {coffee,beauty,barber}[category] || (() => {
+    const [main,detail] = illustrations[category];
+    stroke(main,1,theme+"20");
+    stroke(detail,.74);
+  });
   function draw() {
     animated = 0;
     const rect = canvas.getBoundingClientRect();

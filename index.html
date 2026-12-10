@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="leads.js?v=3"></script>
-  <script defer src="app.js?v=4"></script>
+  <script defer src="leads.js?v=5"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
   <svg class="grain" aria-hidden="true" width="100%" height="100%"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".91" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
@@ -57,10 +57,10 @@
         <p id="message" role="status" hidden></p>
         <div class="filters">
           <label class="search"><span class="sr">Поиск по компаниям</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="query" type="search" placeholder="Название, адрес или телефон"></label>
-          <label><span class="sr">Подборка</span><select id="lead-batch"><option value="">Вся база</option><option value="2">Новая сотня · по баллам</option><option value="3">Кофе и красота · без сайта</option></select></label>
+          <label><span class="sr">Подборка</span><select id="lead-batch"><option value="">Вся база</option><option value="offer">Подборка для ВК</option></select></label>
           <label><span class="sr">Ниша</span><select id="category"><option value="">Все ниши</option></select></label>
           <label><span class="sr">Статус</span><select id="state"><option value="all">Все статусы</option><option value="new">Не звонил</option><option value="done">Уже звонил</option><option value="called">Звонил · без результата</option><option value="answered">Ответили</option><option value="busy">Занято</option><option value="later">Перезвонить позже</option><option value="due">Перезвонить до конца дня</option></select></label>
-          <label><span class="sr">Проверка сайта и группы</span><select id="website-filter"><option value="">Все варианты сайта</option><option value="priority">Активный ВК, сайт не найден</option><option value="missing">Сайт не найден после сверки</option><option value="found">Сайт найден</option><option value="unknown">Сайт требует уточнения</option></select></label>
+          <label><span class="sr">Проверка сайта и группы</span><select id="website-filter"><option value="">Все карточки</option><option value="priority">Активный ВК, сайт и запись не найдены</option><option value="missing">Проверенные компании без сайта и записи</option></select></label>
           <label class="check"><input type="checkbox" id="only-vk"> <span>Есть ВК</span></label>
         </div>
         <div class="table-wrap">
@@ -75,9 +75,9 @@
       <footer>
         <details class="method">
           <summary>Как рассчитан рейтинг</summary>
-          <p>Оценка отражает открытые данные на 10 декабря 2026 года. Для баллов за отсутствие сайта проверяем доступное сообщество, найденные профили и открытый поиск. Если профиль не удалось прочитать или найденный адрес требует уточнения, баллы за отсутствие сайта не начисляются.</p>
+          <p>В проверенную подборку входят компании, у которых по открытым источникам не найдены отдельный сайт, мини-сайт, онлайн-меню и внешняя запись через YCLIENTS, DIKIDI или подобный сервис. Обычные справочные карточки и сообщества используются для проверки контактов.</p>
           <p>Свежие отзывы — за 90 дней. Активность соцсетей — не менее двух публикаций за 60 дней. Для высокого чека использованы опубликованные цены проектов и пакетов как ориентир, поскольку фактические средние чеки компаний закрыты.</p>
-          <p>В подборке «Кофе и красота · без сайта» сверены карточки по названию и номеру телефона, а также доступные связанные профили. В карточке видно, если у компании есть стороннее меню или сервис записи.</p>
+          <p>В карточках указаны источники сверки по названию и телефону. В подборке для ВК у каждой компании есть подтверждённое сообщество и предложение сайта.</p>
         </details>
       </footer>
     </main>

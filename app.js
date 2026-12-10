@@ -300,7 +300,7 @@ function openLead(lead, status) {
   byId("callback").value = entry.callback;
   byId("notes").value = entry.notes;
   const links = lead.phones.map(phone => link(formatPhone(phone), "tel:" + phone, "phone"));
-  if (lead.batch === 3) links.push(link("Предложение сайта", "./pages/" + lead.id + "/"));
+  if (lead.offer) links.push(link("Предложение сайта", "./pages/" + lead.id + "/"));
   if (lead.vk) links.push(link("ВК", lead.vk));
   if (lead.website) links.push(link("Сайт", lead.website));
   if (lead.source) links.push(link("Публичная карточка", lead.source));
@@ -436,7 +436,7 @@ function render() {
 
   const filtered = leads.filter(lead => {
     const entry = entryFor(lead);
-    if (batch && String(lead.batch ?? 1) !== batch) return false;
+    if (batch === "offer" && !lead.offer) return false;
     if (category && lead.category !== category || onlyVk && !lead.vk) return false;
     if (websiteFilter === "priority" && !(lead.verification?.state === "missing" && lead.verification.vkActive)) return false;
     if (websiteFilter && websiteFilter !== "priority" && (lead.verification?.state || "unknown") !== websiteFilter) return false;
@@ -710,7 +710,8 @@ window.addEventListener("storage", event => {
 const incomingToken = new URLSearchParams(location.hash.slice(1)).get("room");
 if (incomingToken !== null) history.replaceState(null, "", location.pathname + location.search);
 const selection = new URLSearchParams(location.search).get("leads");
-if (selection === "new" || selection === "no-site") byId("lead-batch").value = selection === "new" ? "2" : "3";
+if (selection === "vk") byId("lead-batch").value = "offer";
+if (selection === "no-site") byId("website-filter").value = "missing";
 try { roomToken = localStorage.getItem(roomKey) || ""; } catch { /* Приглашение действует в текущей вкладке. */ }
 if (!invitationPattern.test(roomToken)) roomToken = "";
 if (!roomToken) loadLocal();

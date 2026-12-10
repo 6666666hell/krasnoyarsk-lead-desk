@@ -1,11 +1,52 @@
-import {writeFileSync, mkdirSync, readFileSync} from "node:fs";
+import {writeFileSync, mkdirSync, readFileSync, readdirSync, rmSync} from "node:fs";
 import {dirname, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const leadsSource = readFileSync(resolve(root, "../leads.js"), "utf8");
-const leads = JSON.parse(leadsSource.match(/^window\.LEADS\s*=\s*(\[[\s\S]*\]);\s*$/)[1]).filter(lead => lead.batch === 3);
+const leads = JSON.parse(leadsSource.match(/^window\.LEADS\s*=\s*(\[[\s\S]*\]);\s*$/)[1]).filter(lead => lead.offer);
+const generic = (label,title,form,intro,field,placeholder,section,rows) => ({
+  label,title,form,intro,detail:field,placeholder,section,rows,
+  description:"Адрес, контакты и форма для подготовки обращения.",
+  fields:rows.map(([name])=>name)
+});
 const types = {
+  furniture: generic("Кухни и мебель","Мебель на заказ в Красноярске","Запросить расчёт",
+    "Укажите, какую мебель планируете заказать, и добавьте ориентировочные размеры.","Размеры и пожелания","Например, кухня вдоль стены 3 м","Мебель и расчёт",[
+      ["Кухня на заказ","Размеры, планировка и материалы","Запросить расчёт"],
+      ["Шкаф и хранение","Размеры ниши, количество секций и наполнение","Обсудить проект"],
+      ["Замер","Желаемая дата и время выезда","Уточнить время"]
+    ]),
+  houses: generic("Строительство домов","Строительство домов в Красноярске","Обсудить проект",
+    "Коротко опишите дом, участок и предполагаемые сроки.","Площадь и пожелания","Например, одноэтажный дом 100 м²","Проект и смета",[
+      ["Проект дома","Площадь, этажность и состав помещений","Описать проект"],
+      ["Смета","Материал, комплектация и стоимость","Запросить расчёт"],
+      ["Участок","Расположение, подъезд и коммуникации","Уточнить детали"]
+    ]),
+  renovation: generic("Ремонт квартир","Ремонт и отделка в Красноярске","Запросить смету",
+    "Укажите площадь, тип ремонта и удобное время для разговора.","Площадь и объём работ","Например, квартира 56 м², ремонт под ключ","Работы и смета",[
+      ["Ремонт квартиры","Площадь, состояние и объём отделки","Запросить смету"],
+      ["Отдельное помещение","Кухня, санузел или другое помещение","Описать работы"],
+      ["Замер","Желаемые сроки и условия выезда","Уточнить время"]
+    ]),
+  ceilings: generic("Натяжные потолки","Натяжные потолки в Красноярске","Запросить замер",
+    "Укажите площадь помещения и пожелания к освещению.","Площадь и пожелания","Например, две комнаты и трековый свет","Потолки и замер",[
+      ["Расчёт потолка","Площадь, количество комнат и материал","Запросить расчёт"],
+      ["Освещение","Точки света и пожелания к светильникам","Уточнить варианты"],
+      ["Замер","Адрес объекта и желаемая дата","Уточнить время"]
+    ]),
+  dental: generic("Стоматология","Стоматология в Красноярске","Уточнить запись",
+    "Выберите общий вопрос. Медицинские данные здесь не нужны.","Организационный вопрос","Например, удобно приехать вечером","Приём и консультации",[
+      ["Первичный приём","Желаемая дата и время визита","Уточнить запись"],
+      ["Услуги","Направления работы клиники и стоимость","Уточнить перечень"],
+      ["Контакты","Адрес и телефон администратора","Связаться"]
+    ]),
+  auto: generic("Автосервис","Обслуживание автомобилей в Красноярске","Запросить запись",
+    "Укажите марку автомобиля, вопрос и удобное время для визита.","Марка и модель","Например, Toyota Camry, нужна диагностика","Услуги и запись",[
+      ["Диагностика","Проверка автомобиля и обсуждение дальнейших работ","Описать задачу"],
+      ["Обслуживание","Перечень работ, доступное время и стоимость","Запросить расчёт"],
+      ["Запись в сервис","Желаемая дата и время визита","Уточнить запись"]
+    ]),
   coffee: {
     label: "Кофейня", title: "Кофейня в Красноярске",
     description: "Адрес, контакты и удобный способ уточнить меню перед визитом.",
@@ -132,21 +173,29 @@ ${noise}
 </body></html>\n`;
 }
 
-if (leads.length !== 50 || new Set(leads.map(lead => lead.id)).size !== 50) throw new Error("Expected 50 distinct prospects.");
+const safeId = /^[a-z0-9][a-z0-9._-]{0,119}$/;
+const ids = new Set(leads.map(lead => lead.id));
+if (!leads.length || leads.length > 50 || ids.size !== leads.length) throw new Error("Invalid offer selection.");
+for (const entry of readdirSync(root,{withFileTypes:true})) {
+  if (entry.isDirectory() && safeId.test(entry.name) && !ids.has(entry.name)) {
+    rmSync(resolve(root,entry.name,"index.html"),{force:true});
+  }
+}
 for (const lead of leads) {
   const type = types[lead.category];
-  if (!type || !/^ym-\d+$/.test(lead.id) || !/^\+7\d{10}$/.test(lead.phones[0])) throw new Error("Invalid prospect: " + lead.id);
+  if (!type || !safeId.test(lead.id) || !/^\+7\d{10}$/.test(lead.phones[0]) || !lead.vk) throw new Error("Invalid prospect: " + lead.id);
   const directory = resolve(root,lead.id);
   mkdirSync(directory,{recursive:true});
   writeFileSync(resolve(directory,"index.html"),page(lead,type));
 }
 const groups = Object.entries(types).map(([category,type]) => {
   const list = leads.filter(lead => lead.category === category);
+  if (!list.length) return "";
   return `<section class="directory-group" data-category="${category}">
-    <h2>${h(({coffee:"Кофейни",beauty:"Салоны красоты",barber:"Барбершопы"})[category])} <span class="mono">${list.length}</span></h2>
+    <h2>${h(type.label)} <span class="mono">${list.length}</span></h2>
     <ul class="directory-grid">${list.map(lead => `<li><a href="./${h(lead.id)}/"><strong>${h(lead.name)}</strong><span>${h(lead.address)}</span></a></li>`).join("")}</ul>
   </section>`;
 }).join("");
-writeFileSync(resolve(root,"index.html"),`${head("50 предложений сайтов для компаний Красноярска","")}
+writeFileSync(resolve(root,"index.html"),`${head("Предложения сайтов для компаний Красноярска","")}
 <body class="directory">${noise}<header class="top"><div class="wrap header-inner"><a class="brand" href="../">Журнал обзвона</a></div></header>
-<main class="wrap directory-body"><h1>50 предложений сайтов</h1><p>Кофейни, салоны красоты и барбершопы Красноярска.</p>${groups}</main></body></html>\n`);
+<main class="wrap directory-body"><h1>Предложения сайтов</h1><p>Страницы для ${leads.length} компаний Красноярска с подтверждённым сообществом ВК.</p>${groups}</main></body></html>\n`);

@@ -15,6 +15,9 @@
 [data-category="coffee"] { --dark:#1e1817; --mesh:#6d4933; --glow:#ffd39e; --accent:#934b20 }
 [data-category="beauty"] { --dark:#231b29; --mesh:#634265; --glow:#ffc3df; --accent:#8a3768 }
 [data-category="barber"] { --dark:#121f24; --mesh:#305055; --glow:#b8ece2; --accent:#276059 }
+[data-category="furniture"] { --dark:#201a16; --mesh:#654c37; --glow:#f2cfa0; --accent:#855024 }
+[data-category="houses"],[data-category="renovation"] { --dark:#17211d; --mesh:#34513e; --glow:#c8eed1; --accent:#2f6543 }
+[data-category="ceilings"],[data-category="dental"] { --dark:#15212f; --mesh:#355b72; --glow:#ade8fd; --accent:#225c7e }
 * { box-sizing:border-box }
 body { margin:0; color:var(--ink); background:#fafbfd; font:500 1rem/1.55 var(--body) }
 button,input,textarea,select { font:inherit }
