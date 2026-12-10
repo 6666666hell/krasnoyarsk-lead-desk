@@ -4,8 +4,10 @@ const seedLeads = window.LEADS;
 let leads = seedLeads;
 const categories = {
   furniture: "Кухни и мебель", houses: "Строительство домов", renovation: "Ремонт квартир",
-  ceilings: "Натяжные потолки", dental: "Стоматологии", auto: "Автосервисы"
+  ceilings: "Натяжные потолки", dental: "Стоматологии", auto: "Автосервисы",
+  coffee: "Кофейни", beauty: "Салоны красоты", barber: "Барбершопы"
 };
+const sharedManualCategories = ["furniture", "houses", "renovation", "ceilings", "dental", "auto"];
 const statuses = {
   new: "Не звонил", called: "Звонил", answered: "Ответили", busy: "Занято", later: "Перезвонить позже"
 };
@@ -421,6 +423,7 @@ function render() {
   const status = byId("state").value;
   const onlyVk = byId("only-vk").checked;
   const websiteFilter = byId("website-filter").value;
+  const batch = byId("lead-batch").value;
   const entries = leads.map(entryFor);
   const fresh = entries.filter(entry => entry.status === "new").length;
   byId("total").textContent = leads.length;
@@ -432,6 +435,7 @@ function render() {
 
   const filtered = leads.filter(lead => {
     const entry = entryFor(lead);
+    if (batch && String(lead.batch ?? 1) !== batch) return false;
     if (category && lead.category !== category || onlyVk && !lead.vk) return false;
     if (websiteFilter === "priority" && !(lead.verification?.state === "missing" && lead.verification.vkActive)) return false;
     if (websiteFilter && websiteFilter !== "priority" && (lead.verification?.state || "unknown") !== websiteFilter) return false;
@@ -457,7 +461,6 @@ function render() {
 }
 
 addOptions(byId("category"), categories);
-addOptions(byId("company-category"), categories);
 addOptions(byId("lead-status"), statuses);
 byId("score-sort").addEventListener("click", () => {
   scoreDescending = !scoreDescending;
@@ -467,8 +470,9 @@ byId("score-sort").addEventListener("click", () => {
   page = 1;
   render();
 });
-for (const id of ["query", "category", "state", "only-vk", "website-filter"]) {
+for (const id of ["query", "category", "state", "only-vk", "website-filter", "lead-batch"]) {
   byId(id).addEventListener(id === "query" ? "input" : "change", () => {
+    if (id === "lead-batch" && byId(id).value && !scoreDescending) byId("score-sort").click();
     page = 1;
     render();
   });
@@ -523,6 +527,9 @@ byId("lead-form").addEventListener("submit", async event => {
 const addDialog = byId("add-dialog");
 byId("add-company").addEventListener("click", () => {
   byId("add-form").reset();
+  const niche = byId("company-category");
+  niche.replaceChildren();
+  addOptions(niche, roomToken ? Object.fromEntries(sharedManualCategories.map(key => [key, categories[key]])) : categories);
   feedback("add-error", "");
   addDialog.showModal();
 });
@@ -562,6 +569,7 @@ byId("add-form").addEventListener("submit", async event => {
     byId("state").value = "all";
     byId("only-vk").checked = false;
     byId("website-filter").value = "";
+    byId("lead-batch").value = "";
     page = 1;
     render();
     addDialog.close();
@@ -700,6 +708,8 @@ window.addEventListener("storage", event => {
 });
 const incomingToken = new URLSearchParams(location.hash.slice(1)).get("room");
 if (incomingToken !== null) history.replaceState(null, "", location.pathname + location.search);
+const selection = new URLSearchParams(location.search).get("leads");
+if (selection === "new" || selection === "no-site") byId("lead-batch").value = selection === "new" ? "2" : "3";
 try { roomToken = localStorage.getItem(roomKey) || ""; } catch { /* Приглашение действует в текущей вкладке. */ }
 if (!invitationPattern.test(roomToken)) roomToken = "";
 if (!roomToken) loadLocal();
