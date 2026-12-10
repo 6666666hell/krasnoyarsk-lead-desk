@@ -300,6 +300,7 @@ function openLead(lead, status) {
   byId("callback").value = entry.callback;
   byId("notes").value = entry.notes;
   const links = lead.phones.map(phone => link(formatPhone(phone), "tel:" + phone, "phone"));
+  if (lead.batch === 3) links.push(link("Предложение сайта", "./pages/" + lead.id + "/"));
   if (lead.vk) links.push(link("ВК", lead.vk));
   if (lead.website) links.push(link("Сайт", lead.website));
   if (lead.source) links.push(link("Публичная карточка", lead.source));
