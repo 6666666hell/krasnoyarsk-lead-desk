@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="База компаний Красноярска и журнал обзвона">
+  <title>Лиды для обзвона · Красноярск</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="leads.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="grain" aria-hidden="true" width="100%" height="100%"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".91" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+  <div class="shell">
+    <header class="top">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">⌁</span> Журнал обзвона</a>
+      <span class="place"><span></span> Красноярск</span>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="hero-copy">
+          <h1 id="title">Лиды для <em>обзвона</em></h1>
+          <p>Публичные контакты компаний, зацепки для разговора и история ваших звонков.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true"><canvas id="signal"></canvas><div class="art-panel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </section>
+      <section class="metrics" aria-label="Сводка обзвона">
+        <button type="button" class="metric" data-view="all"><strong id="total" class="number">0</strong><span>Всего лидов</span></button>
+        <button type="button" class="metric" data-view="new"><strong id="fresh" class="number">0</strong><span>Не звонил</span></button>
+        <button type="button" class="metric" data-view="done"><strong id="called" class="number">0</strong><span>Уже звонил</span></button>
+        <button type="button" class="metric" data-view="due"><strong id="due" class="number">0</strong><span>Перезвонить до конца дня</span></button>
+      </section>
+      <section class="board" aria-labelledby="board-title">
+        <div class="board-head">
+          <div><h2 id="board-title">Компании</h2><p id="count" aria-live="polite"></p></div>
+          <details class="backup">
+            <summary>Резервная копия</summary>
+            <div class="backup-menu"><button type="button" id="export">Скачать журнал</button><button type="button" id="import">Загрузить журнал</button></div>
+          </details>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+        </div>
+        <p id="message" role="status" hidden></p>
+        <div class="filters">
+          <label class="search"><span class="sr">Поиск по компаниям</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="query" type="search" placeholder="Название, адрес или телефон"></label>
+          <label><span class="sr">Ниша</span><select id="category"><option value="">Все ниши</option></select></label>
+          <label><span class="sr">Статус</span><select id="state"><option value="all">Все статусы</option><option value="new">Не звонил</option><option value="done">Уже звонил</option><option value="called">Звонил · без результата</option><option value="answered">Ответили</option><option value="busy">Занято</option><option value="later">Перезвонить позже</option><option value="due">Перезвонить до конца дня</option></select></label>
+          <label><span class="sr">Проверка сайта и группы</span><select id="website-filter"><option value="">Все варианты сайта</option><option value="priority">Активный ВК, сайт не найден</option><option value="missing">Сайт не найден после сверки</option><option value="found">Сайт найден</option><option value="unknown">Сайт требует уточнения</option></select></label>
+          <label class="check"><input type="checkbox" id="only-vk"> <span>Есть ВК</span></label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Компания</th><th scope="col">Контакты</th><th scope="col">Зацепка для звонка</th><th scope="col" aria-sort="descending"><button type="button" class="score-sort" id="score-sort">Баллы ↓</button></th><th scope="col">Статус</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="empty" id="empty" hidden>По этим фильтрам компаний нет.</p>
+        </div>
+        <div class="board-foot"><span>Статусы, заметки и история сохраняются в этом браузере.</span><nav aria-label="Страницы списка"><button type="button" id="previous">Назад</button><span class="number" id="page"></span><button type="button" id="next">Дальше</button></nav></div>
+      </section>
+      <footer>
+        <details class="method">
+          <summary>Как рассчитан рейтинг</summary>
+          <p>Оценка отражает открытые данные на 10 декабря 2026 года. Для баллов за отсутствие сайта проверяем доступное сообщество, найденные профили и открытый поиск. Если профиль не удалось прочитать или найденный адрес требует уточнения, баллы за отсутствие сайта не начисляются.</p>
+          <p>Свежие отзывы — за 90 дней. Активность соцсетей — не менее двух публикаций за 60 дней. Для высокого чека использованы опубликованные цены проектов и пакетов как ориентир, поскольку фактические средние чеки компаний закрыты.</p>
+        </details>
+      </footer>
+    </main>
+  </div>
+  <dialog id="lead-dialog" aria-labelledby="lead-title">
+    <form id="lead-form">
+      <div class="dialog-head"><div><p id="lead-category" class="tag"></p><h2 id="lead-title"></h2><p id="lead-address"></p></div><button id="close" type="button" class="close" aria-label="Закрыть">×</button></div>
+      <div class="links" id="lead-links"></div>
+      <details class="score-details" id="lead-profiles" hidden>
+        <summary>Проверенные профили и сайт</summary>
+        <p id="lead-site-note" class="meta"></p>
+        <ul id="lead-profile-list"></ul>
+      </details>
+      <div class="call-hook"><strong id="lead-signal"></strong><p id="lead-question"></p></div>
+      <details class="score-details" id="lead-assessment">
+        <summary id="lead-score"></summary>
+        <ul id="lead-criteria"></ul>
+      </details>
+      <div class="dialog-fields"><label>Результат звонка<select id="lead-status"></select></label><label id="callback-field" hidden>Перезвонить по Красноярску<input id="callback" type="datetime-local"></label></div>
+      <label class="notes">Заметка<textarea id="notes" rows="3" maxlength="4000" placeholder="С кем говорили и о чём договорились"></textarea></label>
+      <div class="history" id="history" hidden><h3>История статусов</h3><ol id="history-list"></ol></div>
+      <div class="form-actions"><button type="button" id="cancel">Закрыть</button><button type="submit" class="primary">Сохранить</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
