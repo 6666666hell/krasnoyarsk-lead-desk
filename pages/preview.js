@@ -5,7 +5,7 @@ const result = document.getElementById("result");
 const message = document.getElementById("message");
 const copyStatus = document.getElementById("copy-status");
 const date = form.elements.date;
-date.min = new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Krasnoyarsk"}).format(new Date());
+date.min = new Intl.DateTimeFormat("sv-SE", {timeZone:document.body.dataset.timeZone || "Asia/Krasnoyarsk"}).format(new Date());
 
 form.addEventListener("submit", event => {
   event.preventDefault();

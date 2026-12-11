@@ -1,10 +1,14 @@
-import {writeFileSync, mkdirSync, readFileSync, readdirSync, rmSync} from "node:fs";
+import {writeFileSync, mkdirSync, readFileSync, readdirSync, rmSync, existsSync} from "node:fs";
 import {dirname, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const leadsSource = readFileSync(resolve(root, "../leads.js"), "utf8");
-const leads = JSON.parse(leadsSource.match(/^window\.LEADS\s*=\s*(\[[\s\S]*\]);\s*$/)[1]).filter(lead => lead.offer);
+const additionalFile = process.argv[2] === "--add" ? process.argv[3] : null;
+if (process.argv[2] && !additionalFile) throw new Error("Usage: node pages/build.mjs [--add path/to/leads.json]");
+const leads = additionalFile
+  ? JSON.parse(readFileSync(resolve(additionalFile), "utf8"))
+  : JSON.parse(leadsSource.match(/^window\.LEADS\s*=\s*(\[[\s\S]*\]);\s*$/)[1]).filter(lead => lead.offer);
 const generic = (label,title,form,intro,field,placeholder,section,rows) => ({
   label,title,form,intro,detail:field,placeholder,section,rows,
   description:"Адрес, контакты и форма для подготовки обращения.",
@@ -94,11 +98,12 @@ const types = {
 const h = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
 const phone = value => value.replace(/^(\+7)(\d{3})(\d{3})(\d{2})(\d{2})$/, "$1 ($2) $3-$4-$5");
 const external = (label, url) => `<a href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(label)}</a>`;
-const head = (title, assetPrefix) => `<!doctype html>
+const head = (title, assetPrefix, share = "") => `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>${h(title)}</title>
+${share}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Golos+Text:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -112,18 +117,35 @@ function page(lead, type) {
   const tel = h(lead.phones[0]);
   const contact = external("На карте", lead.source);
   const group = lead.vk ? external("Сообщество ВК", lead.vk) : "";
+  const city = lead.city || "Красноярск";
+  const zones = {
+    "Омск": "Asia/Omsk", "Тюмень": "Asia/Yekaterinburg", "Тобольск": "Asia/Yekaterinburg",
+    "Чита": "Asia/Chita", "Иркутск": "Asia/Irkutsk", "Ангарск": "Asia/Irkutsk", "Братск": "Asia/Irkutsk",
+    "Улан-Удэ": "Asia/Irkutsk", "Нижнеудинск": "Asia/Irkutsk", "Усолье-Сибирское": "Asia/Irkutsk",
+    "Усть-Илимск": "Asia/Irkutsk", "Тайшет": "Asia/Irkutsk", "Усть-Кут": "Asia/Irkutsk", "Зима": "Asia/Irkutsk",
+  };
+  const zone = zones[city] || "Asia/Krasnoyarsk";
+  const categoryTitle = lead.city ? type.title.replace(/ в Красноярске$/, "") : type.title;
+  const share = additionalFile ? [
+    '<meta property="og:type" content="website">',
+    `<meta property="og:title" content="${name} · Предложение сайта">`,
+    `<meta property="og:description" content="${h(type.description)}">`,
+    `<meta property="og:image" content="https://6666666hell.github.io/krasnoyarsk-lead-desk/pages/${lead.id}/preview.jpg">`,
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="900">',
+  ].join("\n") : "";
   const options = type.fields.map(text => `<option>${h(text)}</option>`).join("");
   const rows = type.rows.map(([label, explanation, action], index) => {
     const url = lead.category === "coffee" && index === 2 ? lead.source : "#request";
     return `<tr><th scope="row">${h(label)}</th><td>${h(explanation)}</td><td><a href="${h(url)}">${h(action)}</a></td></tr>`;
   }).join("\n");
-  return `${head(lead.name + " · Предложение сайта", "../")}
-<body data-category="${lead.category}" data-company="${name}">
+  return `${head(lead.name + " · Предложение сайта", "../", share)}
+<body data-category="${lead.category}" data-company="${name}"${lead.city ? ` data-time-zone="${zone}"` : ""}>
 ${noise}
 <div class="notice"><div class="wrap">Предложение сайта для команды «${name}»</div></div>
 <header class="top">
   <div class="wrap header-inner">
-    <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>${name}<small>${type.label} · Красноярск</small></span></a>
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>${name}<small>${type.label} · ${h(city)}</small></span></a>
     <nav aria-label="Разделы"><a href="#services">${type.section}</a><a href="#contacts">Контакты</a></nav>
     <a class="header-phone mono" href="tel:${tel}">${phone(tel)}</a>
     <a class="button" href="#request">${lead.category === "coffee" ? "Уточнить" : "Записаться"} <span aria-hidden="true">↗</span></a>
@@ -133,7 +155,7 @@ ${noise}
   <section class="hero" aria-labelledby="main-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">${type.title}</p>
+        <p class="eyebrow">${h(categoryTitle)}</p>
         <h1 id="main-title">${name}</h1>
         <p class="intro">${type.description}</p>
         <div class="art"><canvas aria-hidden="true" id="drawing" width="680" height="300"></canvas></div>
@@ -146,7 +168,7 @@ ${noise}
         <h2 id="request-title">${type.form}</h2><p>${type.intro}</p>
         <form id="request-form" method="dialog">
           <label>Тема<select name="service" required><option value="">Выберите тему</option>${options}</select></label>
-          <label>${type.detail}<input name="detail" maxlength="160" placeholder="${h(type.placeholder)}"></label>
+          <label>${type.detail}<input name="detail" maxlength="160"${additionalFile ? "" : ` placeholder="${h(type.placeholder)}"`}></label>
           <div class="date-grid"><label>Желаемая дата<input name="date" type="date"></label><label>Время<input name="time" type="time"></label></div>
           <button class="button submit" type="submit">Собрать обращение <span aria-hidden="true">→</span></button>
         </form>
@@ -169,15 +191,37 @@ ${noise}
   </section>
 </main>
 <footer><div class="wrap">Предварительная страница для обсуждения с компанией.</div></footer>
-<script src="../preview.js?v=2" defer></script>
+<script src="../preview.js?v=${lead.city ? "3" : "2"}" defer></script>
 </body></html>\n`;
 }
 
 const safeId = /^[a-z0-9][a-z0-9._-]{0,119}$/;
 const ids = new Set(leads.map(lead => lead.id));
-if (!leads.length || leads.length > 50 || ids.size !== leads.length) throw new Error("Invalid offer selection.");
+if (!leads.length || leads.length > (additionalFile ? 100 : 50) || ids.size !== leads.length) throw new Error("Invalid offer selection.");
+if (additionalFile) {
+  const pages = leads.map(lead => {
+    const type = types[lead.category];
+    if (!type || !safeId.test(lead.id) || !/^\+7\d{10}$/.test(lead.phones[0])
+        || !/^https:\/\/vk\.ru\/[a-z\d_.-]+$/i.test(lead.vk) || !lead.city) {
+      throw new Error("Invalid prospect: " + lead.id);
+    }
+    const directory = resolve(root,lead.id);
+    const path = resolve(directory,"index.html");
+    const markup = page(lead,type);
+    if (existsSync(path) && readFileSync(path,"utf8") !== markup) throw new Error("Offer URL already exists: " + lead.id);
+    return {directory,path,markup};
+  });
+  for (const {directory,path,markup} of pages) {
+    if (existsSync(path)) continue;
+    mkdirSync(directory,{recursive:true});
+    writeFileSync(path,markup,{flag:"wx"});
+  }
+  console.log("Additional pages:",pages.length);
+  process.exit(0);
+}
 for (const entry of readdirSync(root,{withFileTypes:true})) {
-  if (entry.isDirectory() && safeId.test(entry.name) && !ids.has(entry.name)) {
+  if (entry.isDirectory() && safeId.test(entry.name) && !ids.has(entry.name)
+      && !existsSync(resolve(root,entry.name,"preview.jpg"))) {
     rmSync(resolve(root,entry.name,"index.html"),{force:true});
   }
 }
