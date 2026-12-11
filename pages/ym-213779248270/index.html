@@ -8,9 +8,46 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Golos+Text:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../preview.css?v=2">
 <style>
-  .brand { color: #b31e33; }
+  body {
+    --ink: #271d20;
+    --muted: #605156;
+    --line: #eadbde;
+    --dark: #690e1a;
+    --mesh: #a92031;
+    --glow: #ffb4bc;
+    --accent: #b31d32;
+    --red-deep: #490811;
+    --surface: #fff8f8;
+    background: #fff;
+    accent-color: var(--accent);
+  }
+  .notice, .top, footer {
+    border-color: #ffffff21;
+    color: #fff;
+    background: var(--red-deep);
+  }
+  .top { background: var(--dark); }
+  .top .button { border-color: #ffffff7a; }
+  .brand small, .eyebrow, .intro, .fact span, .fact a, #main-title { color: #fff; }
   .brand .mark { color: inherit; }
-  #main-title { color: #ff6674; }
+  .hero {
+    background:
+      radial-gradient(ellipse at var(--light-x, 36%) var(--light-y, 24%), var(--mesh), transparent 68%),
+      radial-gradient(ellipse at 98% 110%, #901825, transparent 56%),
+      radial-gradient(ellipse at 0% 115%, var(--red-deep), transparent 58%),
+      var(--dark);
+  }
+  .section-band { background: radial-gradient(ellipse at 50% 140%, #8d1726, transparent 80%), var(--red-deep); }
+  .section-band .mark { color: #fff; }
+  .request { border-color: var(--line); border-top-color: #df485b; box-shadow: 0 .25rem 0 #ffffff17, 0 1.5rem 2.8rem #39060b66; }
+  .request label, thead, .request input::placeholder { color: var(--muted); }
+  .request input, .request select, .request textarea { border-color: var(--line); background: var(--surface); }
+  .request .secondary { background: var(--accent); color: #fff; }
+  thead { background: var(--surface); }
+  .table-wrap { box-shadow: 0 8px 26px #4908110b; }
+  :focus-visible { outline-color: #d64252; }
+  .top :focus-visible, .hero :focus-visible { outline-color: #fff; }
+  .request :focus-visible { outline-color: #d64252; }
 </style>
 </head>
 <body data-category="auto" data-company="КрасМасла">
