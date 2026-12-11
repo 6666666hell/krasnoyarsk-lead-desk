@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="КрасМасла — автосервис в Красноярске. Замена масла, диагностика, ремонт ходовой, плановое ТО, обслуживание кондиционеров и шиномонтаж.">
-  <meta name="theme-color" content="#4a0710">
+  <meta name="theme-color" content="#142640">
   <title>КрасМасла — автосервис в Красноярске</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,12 +22,12 @@
       --step-4: calc(var(--step-3) * var(--ratio));
       --step-5: calc(var(--step-4) * var(--ratio));
       --step-6: calc(var(--step-5) * var(--ratio));
-      --ink: #19171b;
-      --muted: #60595f;
-      --line: #e8e1e3;
-      --paper: #f7f6f6;
-      --red: #bf2037;
-      --red-hover: #9c152a;
+      --ink: #171e2a;
+      --muted: #525e70;
+      --line: #dfe5ec;
+      --paper: #f5f7fa;
+      --accent: #2452c4;
+      --accent-hover: #183c94;
       --graphite: #121214;
       --header: 76px;
     }
@@ -42,7 +42,7 @@
     svg { display: block; }
     h1, h2, h3, p { margin: 0; }
     h1, h2, h3 { font-family: var(--heading); font-weight: 800; line-height: 1.06; letter-spacing: -.047em; }
-    :focus-visible { outline: 3px solid #e14458; outline-offset: 4px; }
+    :focus-visible { outline: 3px solid #4877df; outline-offset: 4px; }
     [hidden] { display: none !important; }
     .wrap { width: min(1200px, calc(100% - 5rem)); margin-inline: auto; }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
@@ -54,23 +54,24 @@
     .button {
       display: inline-flex; min-height: 3rem; align-items: center; justify-content: center; gap: .65rem;
       padding: .65rem 1.05rem; border: 1px solid transparent; border-radius: .6rem;
-      background: var(--red); color: #fff; font: 800 .875rem/1.25 var(--heading);
+      background: var(--accent); color: #fff; font: 800 .875rem/1.25 var(--heading);
       text-align: center; text-decoration: none; transition: background .2s, border-color .2s, color .2s;
     }
-    .button:hover { background: var(--red-hover); }
+    .button:hover { background: var(--accent-hover); }
     .button--light { background: #fff; color: var(--ink); border-color: var(--line); }
-    .button--light:hover { background: #fff1f3; color: var(--red-hover); border-color: #e6b5bd; }
+    .button--light:hover { background: #eef4ff; color: var(--accent-hover); border-color: #b3c5eb; }
 
-    .header { position: sticky; z-index: 30; top: 0; background: #fff; border-bottom: 1px solid #16101515; }
+    .header { position: sticky; z-index: 30; top: 0; background: #fff; border-bottom: 1px solid #121e3015; }
     .header-inner { min-height: var(--header); display: flex; align-items: center; gap: clamp(.85rem, 2.4vw, 2.25rem); }
     .brand { display: inline-flex; align-items: center; gap: .77rem; text-decoration: none; flex: none; }
-    .brand-mark { display: flex; gap: .21rem; padding: 0 .23rem; transform: skewX(-27deg); color: var(--red); }
+    .brand-mark { display: flex; gap: .21rem; padding: 0 .23rem; transform: skewX(-27deg); color: var(--accent); }
     .brand-mark i { width: .3rem; height: 1.35rem; background: currentColor; }
     .brand-name { display: grid; gap: .26rem; font: 800 1.32rem/1 var(--heading); letter-spacing: -.047em; }
+    .brand-word { color: #b31e33; }
     .brand-name small { color: var(--muted); font: 700 .59rem/1.1 var(--body); letter-spacing: .095em; text-transform: uppercase; }
     .nav { display: flex; align-items: center; gap: clamp(.9rem, 2vw, 1.8rem); margin-left: auto; }
     .nav a, .header-phone { font-size: .83rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
-    .nav a:hover, .header-phone:hover { color: var(--red); }
+    .nav a:hover, .header-phone:hover { color: var(--accent); }
     .header-phone { font-size: .86rem; }
     .header .button { min-height: 2.65rem; }
     .menu-toggle { display: none; width: 2.65rem; min-height: 2.65rem; place-items: center; border: 1px solid var(--line); border-radius: .6rem; background: #fff; color: var(--ink); }
@@ -78,45 +79,45 @@
     .hero {
       position: relative; isolation: isolate; overflow: clip; color: #fff;
       background:
-        radial-gradient(ellipse at var(--light-x, 29%) var(--light-y, 49%), #8b1120 0%, transparent 62%),
-        radial-gradient(ellipse at 87% 2%, #8b112097 0%, transparent 55%),
-        linear-gradient(130deg, #4a0710 4%, #63101a 41%, #2b0409 94%);
+        radial-gradient(ellipse at var(--light-x, 29%) var(--light-y, 49%), #284b7b 0%, transparent 62%),
+        radial-gradient(ellipse at 87% 2%, #284b7b97 0%, transparent 55%),
+        linear-gradient(130deg, #142640 4%, #1b3454 41%, #0c182b 94%);
     }
     .hero-grain { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; opacity: .04; mix-blend-mode: overlay; pointer-events: none; }
     .hero::after { content: ""; z-index: -2; position: absolute; inset: 0; background: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px); background-size: 4.5rem 4.5rem; mask-image: radial-gradient(ellipse at 35% 50%, #000, transparent 74%); pointer-events: none; }
     .hero-inner { display: grid; grid-template-columns: minmax(0, 1.39fr) minmax(22rem, 1fr); align-items: center; gap: clamp(2.1rem, 6vw, 6rem); padding-block: clamp(2.7rem, 5vw, 4.65rem); }
     .hero-copy { min-width: 0; }
-    .eyebrow { display: flex; align-items: center; gap: .65rem; color: #ffe0e4; font: 700 .71rem/1.5 var(--body); letter-spacing: .14em; text-transform: uppercase; }
-    .eyebrow::before { content: ""; width: 1.55rem; height: 2px; background: #ff6578; }
+    .eyebrow { display: flex; align-items: center; gap: .65rem; color: #dce9ff; font: 700 .71rem/1.5 var(--body); letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 1.55rem; height: 2px; background: #86afff; }
     .hero h1 { font-size: clamp(var(--step-3), 5.45vw, var(--step-6)); line-height: .99; margin-top: .8rem; }
-    .hero-description { max-width: 31rem; margin-top: 1.18rem; color: #ffe9eb; font-size: clamp(.93rem, 1.25vw, 1.08rem); }
+    .hero-description { max-width: 31rem; margin-top: 1.18rem; color: #eef4ff; font-size: clamp(.93rem, 1.25vw, 1.08rem); }
     .art { position: relative; display: grid; height: clamp(13rem, 25vw, 22rem); margin: .15rem 0 .25rem; isolation: isolate; }
     .art::before {
       content: ""; position: absolute; z-index: -1; inset: 13% 4% 5%;
-      background: radial-gradient(ellipse at 52% 66%, #f73e5880 0%, #bd1b3240 30%, transparent 68%);
+      background: radial-gradient(ellipse at 52% 66%, #407ee280 0%, #2d56af40 30%, transparent 68%);
       filter: blur(26px); transform: translate3d(var(--shine-x, 0), 0, 0); pointer-events: none;
     }
     .art canvas { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
-    .hero-meta { display: flex; flex-wrap: wrap; column-gap: 1.45rem; row-gap: .35rem; padding-top: .85rem; border-top: 1px solid #ffffff25; color: #ffe1e6; font-size: .78rem; }
+    .hero-meta { display: flex; flex-wrap: wrap; column-gap: 1.45rem; row-gap: .35rem; padding-top: .85rem; border-top: 1px solid #ffffff25; color: #e3edff; font-size: .78rem; }
     .hero-meta span { display: inline-flex; align-items: center; gap: .4rem; }
-    .hero-meta .icon { color: #ff9eab; width: .97rem; height: .97rem; }
-    .booking { color: var(--ink); background: #fff; border: 1px solid #ffffff25; border-top: 4px solid #d62b43; border-radius: 1rem; padding: clamp(1.25rem, 2.65vw, 2.05rem); box-shadow: 0 1.45rem 4rem #24030780, 0 2px 0 #ffffff35; scroll-margin-top: .2rem; }
+    .hero-meta .icon { color: #9dbdff; width: .97rem; height: .97rem; }
+    .booking { color: var(--ink); background: #fff; border: 1px solid #ffffff25; border-top: 4px solid #5281ed; border-radius: 1rem; padding: clamp(1.25rem, 2.65vw, 2.05rem); box-shadow: 0 1.45rem 4rem #080f1d80, 0 2px 0 #ffffff35; scroll-margin-top: .2rem; }
     .booking h2 { font-size: clamp(var(--step-1), 2.5vw, var(--step-2)); }
     .booking-lead { color: var(--muted); margin-top: .55rem; font-size: .9rem; }
     .form { display: grid; gap: .72rem; margin-top: 1rem; }
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
     .field { display: grid; gap: .29rem; min-width: 0; }
-    .field span { color: #44373d; font-size: .75rem; font-weight: 700; }
-    .field input, .field select, .copy-source { width: 100%; min-width: 0; min-height: 2.7rem; padding: .5rem .65rem; border: 1px solid #ded5d9; border-radius: .45rem; background: #faf8f8; color: var(--ink); font-size: .86rem; }
-    .field input::placeholder { color: #746870; }
+    .field span { color: #3a4659; font-size: .75rem; font-weight: 700; }
+    .field input, .field select, .copy-source { width: 100%; min-width: 0; min-height: 2.7rem; padding: .5rem .65rem; border: 1px solid #d6dfea; border-radius: .45rem; background: #f7f9fc; color: var(--ink); font-size: .86rem; }
+    .field input::placeholder { color: #627087; }
     .field input[type="date"], .field input[type="time"] { appearance: none; }
     .field select { padding-right: 1.55rem; text-overflow: ellipsis; }
-    .field input:focus, .field select:focus { border-color: var(--red); }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
     .form .button { width: 100%; margin-top: .17rem; }
-    .booking-note { margin-top: .75rem; color: #62545a; font-size: .74rem; line-height: 1.45; }
+    .booking-note { margin-top: .75rem; color: #57647a; font-size: .74rem; line-height: 1.45; }
     .noscript { margin-top: .65rem; }
 
-    .services { padding: clamp(3rem, 6.7vw, 5.5rem) 0; background: #f7f6f6; }
+    .services { padding: clamp(3rem, 6.7vw, 5.5rem) 0; background: #f5f7fa; }
     .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.25rem 2rem; margin-bottom: clamp(1.4rem, 3.8vw, 2.65rem); }
     .section-heading h2, .contacts h2 { font-size: clamp(var(--step-3), 4.4vw, var(--step-5)); }
     .section-heading p { max-width: 22rem; color: var(--muted); font-size: .93rem; }
@@ -125,27 +126,27 @@
       grid-column: span 4; position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0;
       min-height: 16.65rem; padding: clamp(1.17rem, 2.2vw, 1.7rem);
       background: #fff; border: 1px solid var(--line); border-radius: .95rem;
-      box-shadow: 0 .8rem 2rem #26131a0a, 0 2px 4px #26131a06;
+      box-shadow: 0 .8rem 2rem #172b500a, 0 2px 4px #172b5006;
       transform: perspective(950px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
       transition: transform .22s, box-shadow .22s, border-color .22s;
     }
-    .service:hover, .service:focus-within { border-color: #d65b69; box-shadow: 0 1rem 2.2rem #5810261e; }
+    .service:hover, .service:focus-within { border-color: #7598ed; box-shadow: 0 1rem 2.2rem #213d801e; }
     .service:nth-child(2), .service:nth-child(3) { grid-column: span 3; }
-    .service--featured { grid-column: span 6; background: radial-gradient(ellipse at 100% 0%, #7d1422, transparent 73%), linear-gradient(134deg, #311017, #1d1519); color: #fff; border-color: #ffffff15; }
-    .service-icon { display: grid; width: 2.9rem; height: 2.9rem; place-items: center; border: 1px solid #f0d7db; border-radius: .64rem; background: #fff1f3; color: #a7192e; margin-bottom: .95rem; }
+    .service--featured { grid-column: span 6; background: radial-gradient(ellipse at 100% 0%, #264d7f, transparent 73%), linear-gradient(134deg, #162b44, #101b2c); color: #fff; border-color: #ffffff15; }
+    .service-icon { display: grid; width: 2.9rem; height: 2.9rem; place-items: center; border: 1px solid #d3e2fb; border-radius: .64rem; background: #eef4ff; color: #244eac; margin-bottom: .95rem; }
     .service-icon .icon { width: 1.48rem; height: 1.48rem; }
-    .service--featured .service-icon { border-color: #ffffff26; background: #ffffff10; color: #ffc0ca; }
+    .service--featured .service-icon { border-color: #ffffff26; background: #ffffff10; color: #b8d2ff; }
     .service h3 { font-size: clamp(1.16rem, 1.9vw, var(--step-1)); line-height: 1.17; }
     .service p { margin-top: .55rem; color: var(--muted); font-size: .85rem; line-height: 1.5; }
-    .service--featured p { color: #f0ced5; }
+    .service--featured p { color: #d9e7ff; }
     .service--featured h3, .service--featured p { max-width: 21rem; }
     .service-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; margin-top: auto; padding-top: 1.15rem; }
-    .price { color: #9e172c; font-size: .88rem; font-weight: 600; white-space: nowrap; }
-    .service--featured .price { color: #ffc7d0; }
+    .price { color: #234c9f; font-size: .88rem; font-weight: 600; white-space: nowrap; }
+    .service--featured .price { color: #c5d9ff; }
     .service-action { display: inline-flex; gap: .4rem; align-items: center; min-height: 2.25rem; font: 800 .8rem/1 var(--heading); text-decoration-thickness: 1px; text-underline-offset: .27rem; }
-    .service-action:hover { color: #a7162d; }
-    .service--featured .service-action:hover { color: #ffb1bf; }
-    .service-art { position: absolute; z-index: -1; right: 3%; top: 4%; width: 36%; max-width: 12rem; height: auto; color: #e9708260; pointer-events: none; }
+    .service-action:hover { color: #1c479f; }
+    .service--featured .service-action:hover { color: #b2cdff; }
+    .service-art { position: absolute; z-index: -1; right: 3%; top: 4%; width: 36%; max-width: 12rem; height: auto; color: #82aaff60; pointer-events: none; }
 
     .trust { padding: clamp(2.8rem, 5.1vw, 4.4rem) 0; background: #fff; border-top: 1px solid var(--line); }
     .trust .section-heading { margin-bottom: 1.7rem; }
@@ -154,7 +155,7 @@
     .trust-item { padding: 1.45rem clamp(1rem, 2.4vw, 2rem); }
     .trust-item:first-child { padding-left: 0; }
     .trust-item + .trust-item { border-left: 1px solid var(--line); }
-    .trust-value { display: block; color: #a7162c; font-size: clamp(1.25rem, 2.3vw, 2.17rem); font-weight: 600; line-height: 1.25; letter-spacing: -.065em; }
+    .trust-value { display: block; color: #204ca8; font-size: clamp(1.25rem, 2.3vw, 2.17rem); font-weight: 600; line-height: 1.25; letter-spacing: -.065em; }
     .trust-item h3 { margin-top: .6rem; color: var(--ink); font-size: 1rem; line-height: 1.3; letter-spacing: -.025em; }
     .trust-item p { margin-top: .24rem; max-width: 17rem; color: var(--muted); font-size: .84rem; }
 
@@ -162,23 +163,24 @@
     .contacts-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.8rem, 5.4vw, 5rem); align-items: center; padding-block: clamp(3rem, 6vw, 5.4rem); }
     .contact-list { display: grid; gap: 1rem; margin: 1.55rem 0 1.65rem; padding: 0; }
     .contact-list div { display: grid; grid-template-columns: 1.3rem 1fr; gap: .08rem .7rem; align-items: center; }
-    .contact-list .icon { grid-row: span 2; color: #ff7285; }
-    .contact-list dt { color: #c3bac0; font-size: .72rem; font-weight: 700; }
+    .contact-list .icon { grid-row: span 2; color: #97b9ff; }
+    .contact-list dt { color: #bfc6d1; font-size: .72rem; font-weight: 700; }
     .contact-list dd { margin: 0; color: #fff; font-weight: 600; font-size: .97rem; }
     .contact-list dd a { text-underline-offset: .22em; }
     .contact-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
-    .route { margin: 0; overflow: hidden; border: 1px solid #ffffff20; border-radius: .95rem; background: #1c1b1e; box-shadow: 0 1.25rem 2.5rem #0005; }
+    .route { margin: 0; overflow: hidden; border: 1px solid #ffffff20; border-radius: .95rem; background: #1b1e24; box-shadow: 0 1.25rem 2.5rem #0005; }
     .route svg { width: 100%; height: auto; }
-    .route figcaption { padding: .7rem 1rem; border-top: 1px solid #ffffff16; color: #d2c9ce; font-size: .72rem; }
+    .route figcaption { padding: .7rem 1rem; border-top: 1px solid #ffffff16; color: #ccd3df; font-size: .72rem; }
     .route-pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2.3s ease-out infinite; }
     @keyframes pulse { from { opacity: .9; transform: scale(.65); } to { opacity: 0; transform: scale(2.1); } }
     .footer { background: var(--graphite); color: #fff; }
     .footer-inner { min-height: 5.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid #ffffff1a; }
-    .footer .brand-name small { color: #d5c9d0; }
-    .footer-link { display: inline-flex; align-items: center; gap: .42rem; color: #ded5db; font-size: .8rem; text-underline-offset: .25rem; }
+    .footer .brand-word { color: #ff6c7d; }
+    .footer .brand-name small { color: #c9d1de; }
+    .footer-link { display: inline-flex; align-items: center; gap: .42rem; color: #d5dce7; font-size: .8rem; text-underline-offset: .25rem; }
 
-    .confirmation { width: min(34rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); padding: 0; border: 0; border-radius: 1rem; background: #fff; color: var(--ink); box-shadow: 0 2rem 6rem #22030b77; }
-    .confirmation::backdrop { background: #190408ad; backdrop-filter: blur(5px); }
+    .confirmation { width: min(34rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); padding: 0; border: 0; border-radius: 1rem; background: #fff; color: var(--ink); box-shadow: 0 2rem 6rem #0b152777; }
+    .confirmation::backdrop { background: #0b172cad; backdrop-filter: blur(5px); }
     .dialog-content { padding: clamp(1.1rem, 4vw, 1.9rem); }
     .dialog-top { display: flex; align-items: start; justify-content: space-between; gap: .6rem; }
     .dialog-top h2 { font-size: var(--step-2); }
@@ -275,7 +277,7 @@
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="КрасМасла, автосервис в Красноярске">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-name">КрасМасла<small>Автосервис · Красноярск</small></span>
+        <span class="brand-name"><span class="brand-word">КрасМасла</span><small>Автосервис · Красноярск</small></span>
       </a>
       <nav class="nav" id="site-nav" aria-label="Разделы сайта">
         <a href="#services">Услуги</a>
@@ -348,7 +350,7 @@
               <circle cx="100" cy="100" r="81" stroke="currentColor" stroke-dasharray="2 7"/>
               <circle cx="100" cy="100" r="67" stroke="currentColor"/>
               <path d="M19 100h162M100 19v162" stroke="currentColor" opacity=".45"/>
-              <path d="M100 47c15 22 37 44 37 64a37 37 0 1 1-74 0c0-20 22-42 37-64Z" fill="#dc4f4f28" stroke="currentColor" stroke-width="2"/>
+              <path d="M100 47c15 22 37 44 37 64a37 37 0 1 1-74 0c0-20 22-42 37-64Z" fill="#5b8ee028" stroke="currentColor" stroke-width="2"/>
               <path d="M78 112a22 22 0 0 0 22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
             <span class="service-icon"><svg class="icon" aria-hidden="true"><use href="#i-oil"/></svg></span>
@@ -419,27 +421,27 @@
             <title id="route-title">Схема проезда к КрасМасла на 2-й Красногорской улице, 21Е</title>
             <defs>
               <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#ffffff0b"/></pattern>
-              <radialGradient id="map-light"><stop stop-color="#292327"/><stop offset="1" stop-color="#18171a"/></radialGradient>
+              <radialGradient id="map-light"><stop stop-color="#222a36"/><stop offset="1" stop-color="#171a21"/></radialGradient>
             </defs>
             <rect width="630" height="320" fill="url(#map-light)"/>
             <rect width="630" height="320" fill="url(#map-grid)"/>
-            <g fill="#28262b" stroke="#343137" stroke-width="1">
+            <g fill="#282f3a" stroke="#333d4b" stroke-width="1">
               <path d="m63 45 87 8 31 64-82 29-20-45Z"/><path d="m202 41 83 21-4 55-62-8Z"/><path d="m307 63 88 34-15 54-67-18Z"/>
               <path d="m433 104 124 39-30 65-110-34Z"/><path d="m43 193 84-26 35 65-88 38Z"/><path d="m188 175 66-16 20 53-61 24Z"/>
               <path d="m264 260 40-54 70 24-19 62Z"/><path d="m404 234 109 26-11 60H394Z"/>
             </g>
             <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M-25 204 159 149l100-18 113 40 95 59 181 34M128-20l44 100 48 93 47 61-28 108M576-20l-54 90-18 42 17 94-25 135M-20 24 181 25l133 29 110 39 230 58" stroke="#48444c" stroke-width="13"/>
-              <path d="M-25 204 159 149l100-18 113 40 95 59 181 34M128-20l44 100 48 93 47 61-28 108M576-20l-54 90-18 42 17 94-25 135M-20 24 181 25l133 29 110 39 230 58" stroke="#252328" stroke-width="9"/>
-              <path d="m228 134 31-3 113 40 33 21 24-38" stroke="#eb4d63" stroke-width="2.8" stroke-dasharray="4 6"/>
+              <path d="M-25 204 159 149l100-18 113 40 95 59 181 34M128-20l44 100 48 93 47 61-28 108M576-20l-54 90-18 42 17 94-25 135M-20 24 181 25l133 29 110 39 230 58" stroke="#444f60" stroke-width="13"/>
+              <path d="M-25 204 159 149l100-18 113 40 95 59 181 34M128-20l44 100 48 93 47 61-28 108M576-20l-54 90-18 42 17 94-25 135M-20 24 181 25l133 29 110 39 230 58" stroke="#252c36" stroke-width="9"/>
+              <path d="m228 134 31-3 113 40 33 21 24-38" stroke="#6196ff" stroke-width="2.8" stroke-dasharray="4 6"/>
             </g>
-            <text x="128" y="138" fill="#ccc1c8" font-family="Inter, sans-serif" font-size="12" transform="rotate(-12 128 138)">2-я Красногорская ул.</text>
-            <circle class="route-pulse" cx="429" cy="154" r="25" fill="none" stroke="#ff6d82" stroke-width="2"/>
-            <circle cx="429" cy="154" r="21" fill="#d3223d" stroke="#ff9fae" stroke-width="1.5"/>
+            <text x="128" y="138" fill="#c5cfdf" font-family="Inter, sans-serif" font-size="12" transform="rotate(-12 128 138)">2-я Красногорская ул.</text>
+            <circle class="route-pulse" cx="429" cy="154" r="25" fill="none" stroke="#83acff" stroke-width="2"/>
+            <circle cx="429" cy="154" r="21" fill="#2957bc" stroke="#9abbff" stroke-width="1.5"/>
             <path d="M436 151c0 4.2-7 9-7 9s-7-4.8-7-9a7 7 0 1 1 14 0Z" fill="none" stroke="#fff" stroke-width="1.5"/><circle cx="429" cy="151" r="2" fill="#fff"/>
-            <rect x="451" y="137" width="105" height="34" rx="6" fill="#121214" stroke="#65505a"/>
-            <text x="463" y="159" fill="#fff" font-family="Manrope, sans-serif" font-size="15" font-weight="800">КрасМасла</text>
-            <path d="M35 282h31" stroke="#bfb3bb" stroke-width="1.5"/><path d="m35 278 0 8m31-8v8" stroke="#bfb3bb" stroke-width="1.5"/>
+            <rect x="451" y="137" width="105" height="34" rx="6" fill="#121214" stroke="#52637a"/>
+            <text x="463" y="159" fill="#ff6c7d" font-family="Manrope, sans-serif" font-size="15" font-weight="800">КрасМасла</text>
+            <path d="M35 282h31" stroke="#aebbd2" stroke-width="1.5"/><path d="m35 278 0 8m31-8v8" stroke="#aebbd2" stroke-width="1.5"/>
           </svg>
           <figcaption>Схема проезда условная. Точный маршрут доступен в Яндекс.Картах.</figcaption>
         </figure>
@@ -451,7 +453,7 @@
     <div class="wrap footer-inner">
       <a class="brand" href="#top" aria-label="КрасМасла, к началу страницы">
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-name">КрасМасла<small>Автосервис · Красноярск</small></span>
+        <span class="brand-name"><span class="brand-word">КрасМасла</span><small>Автосервис · Красноярск</small></span>
       </a>
       <a class="footer-link" href="#top">Наверх <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
     </div>
@@ -623,17 +625,17 @@
     const pointer = { x: 0, y: 0, pitch: 0, yaw: 0 };
     const light = [-.45, -.53, .7];
     const materials = {
-      vent: [30, 21, 24],
-      edge: [95, 78, 82],
-      steel: [168, 157, 157],
-      groove: [86, 74, 77],
-      hub: [51, 42, 45],
-      bevel: [133, 116, 121],
-      hole: [26, 19, 22],
-      bolt: [206, 192, 193],
-      red: [166, 19, 37],
-      redSide: [100, 8, 24],
-      redBright: [225, 47, 67]
+      vent: [22, 27, 38],
+      edge: [81, 91, 109],
+      steel: [161, 168, 180],
+      groove: [78, 87, 102],
+      hub: [44, 49, 61],
+      bevel: [114, 125, 146],
+      hole: [20, 24, 35],
+      bolt: [188, 198, 215],
+      caliperBlue: [38, 77, 157],
+      caliperSide: [20, 42, 91],
+      caliperBright: [71, 121, 218]
     };
 
     function polar(radius, angle, z, x = 0, y = 0) {
@@ -694,13 +696,13 @@
       for (let index = 0; index < 17; index++) {
         const angle = fullTurn * index / 17 + row * .093;
         const [x, y] = polar(76 + row * 12.3, angle, 13.26);
-        disk(rotor, x, y, 13.3, 2.45, 10, "hole", "#f0d7d76b");
+        disk(rotor, x, y, 13.3, 2.45, 10, "hole", "#d1e1fb6b");
       }
     }
 
     for (let index = 0; index < 5; index++) {
       const [x, y] = polar(37.8, index * fullTurn / 5 + .28, 27);
-      disk(rotor, x, y, 27.4, 7, 12, "bevel", "#fff1ea62");
+      disk(rotor, x, y, 27.4, 7, 12, "bevel", "#edf4ff62");
       disk(rotor, x, y, 28.1, 4.65, 6, "bolt");
       disk(rotor, x, y, 28.3, 2.45, 6, "hub");
     }
@@ -712,17 +714,17 @@
     ];
     const back = caliperProfile.map(([x, y]) => [x, y, -20]);
     const front = caliperProfile.map(([x, y]) => [x, y, 32]);
-    polygon(caliper, back, [0, 0, -1], "redSide");
+    polygon(caliper, back, [0, 0, -1], "caliperSide");
     caliperProfile.forEach(([x, y], index) => {
       const next = (index + 1) % caliperProfile.length;
       const [nextX, nextY] = caliperProfile[next];
       const length = Math.hypot(nextX - x, nextY - y);
       polygon(caliper, [back[index], back[next], front[next], front[index]], [(nextY - y) / length, (x - nextX) / length, 0],
-        index > 2 && index < 8 ? "redSide" : "red");
+        index > 2 && index < 8 ? "caliperSide" : "caliperBlue");
     });
-    polygon(caliper, front, [0, 0, 1], "red", 5, "#ff9ba76b");
-    polygon(caliper, [[86,-76,32.4],[112,-77,32.4],[130,-62,32.4],[137,-44,32.4],[126,-43,32.4],[116,-58,32.4],[89,-62,32.4]], [0,0,1], "redBright");
-    polygon(caliper, [[125,-34,32.4],[137,-35,32.4],[139,-10,32.4],[132,19,32.4],[120,44,32.4],[106,47,32.4],[116,28,32.4],[123,4,32.4]], [0,0,1], "redBright", -15);
+    polygon(caliper, front, [0, 0, 1], "caliperBlue", 5, "#9cbfff6b");
+    polygon(caliper, [[86,-76,32.4],[112,-77,32.4],[130,-62,32.4],[137,-44,32.4],[126,-43,32.4],[116,-58,32.4],[89,-62,32.4]], [0,0,1], "caliperBright");
+    polygon(caliper, [[125,-34,32.4],[137,-35,32.4],[139,-10,32.4],[132,19,32.4],[120,44,32.4],[106,47,32.4],[116,28,32.4],[123,4,32.4]], [0,0,1], "caliperBright", -15);
     disk(caliper, 100, -73, 33, 4.8, 6, "bolt");
     disk(caliper, 113, 48, 33, 4.8, 6, "bolt");
 
@@ -753,16 +755,16 @@
       ctx.translate(x, y);
       ctx.scale(Math.min(width / 460, height / 300), 1);
       const glow = ctx.createRadialGradient(0, 0, 5, 0, 0, 185);
-      glow.addColorStop(0, "#ff6d8b63");
-      glow.addColorStop(.48, "#ff355987");
-      glow.addColorStop(1, "#fa436c00");
+      glow.addColorStop(0, "#6ba1ef63");
+      glow.addColorStop(.48, "#3b72dc87");
+      glow.addColorStop(1, "#477fd700");
       ctx.save();
       ctx.scale(1, .16);
       ctx.fillStyle = glow;
       ctx.fillRect(-185, -185, 370, 370);
       ctx.restore();
       ctx.lineWidth = .7;
-      ctx.strokeStyle = "#ffb8c431";
+      ctx.strokeStyle = "#b7d1ff31";
       ctx.beginPath();
       for (let index = -4; index <= 4; index++) {
         ctx.moveTo(index * 16, -24);
